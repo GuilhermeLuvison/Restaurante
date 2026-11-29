@@ -15,4 +15,5 @@ public class SqlState {
 
     public static final String FK_VIOLATION = "23503";
     public static final String UNIQUE_VIOLATION = "23505";
+    public static final String MESA_INDISPONIVEL = "MESA1";
 }
