@@ -23,22 +23,15 @@
   <Layout>
     <DimensionLayout dim="0">
       <Group type="103" groupAlignment="0" attributes="0">
-          <Group type="102" alignment="1" attributes="0">
-              <EmptySpace max="32767" attributes="0"/>
-              <Group type="103" groupAlignment="1" attributes="0">
-                  <Component id="jLabel1" alignment="1" min="-2" pref="300" max="-2" attributes="0"/>
-                  <Component id="btnListarItensPedido" min="-2" pref="300" max="-2" attributes="0"/>
-                  <Component id="btnCadastrarItemPedido" min="-2" pref="300" max="-2" attributes="0"/>
-              </Group>
-              <EmptySpace max="32767" attributes="0"/>
-          </Group>
-          <Group type="102" alignment="0" attributes="0">
-              <EmptySpace pref="77" max="32767" attributes="0"/>
+          <Group type="102" attributes="0">
+              <EmptySpace pref="76" max="32767" attributes="0"/>
               <Group type="103" groupAlignment="0" attributes="0">
                   <Component id="btnCadastrarCliente" alignment="0" min="-2" pref="300" max="-2" attributes="0"/>
                   <Component id="btnListarClientes" alignment="0" min="-2" pref="300" max="-2" attributes="0"/>
                   <Component id="btnCadastrarReserva" alignment="0" min="-2" pref="300" max="-2" attributes="0"/>
                   <Component id="btnListarReservas" alignment="0" min="-2" pref="300" max="-2" attributes="0"/>
+                  <Component id="btnCadastrarMesa" alignment="0" min="-2" pref="300" max="-2" attributes="0"/>
+                  <Component id="btnListarMesas" alignment="0" min="-2" pref="300" max="-2" attributes="0"/>
               </Group>
               <EmptySpace min="-2" pref="47" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="0" attributes="0">
@@ -46,8 +39,17 @@
                   <Component id="btnCadastrarPedido" min="-2" pref="300" max="-2" attributes="0"/>
                   <Component id="btnListarItensCardapio" min="-2" pref="300" max="-2" attributes="0"/>
                   <Component id="btnCadastrarItemCardapio" min="-2" pref="300" max="-2" attributes="0"/>
+                  <Group type="103" alignment="0" groupAlignment="1" attributes="0">
+                      <Component id="btnListarItensPedido" min="-2" pref="300" max="-2" attributes="0"/>
+                      <Component id="btnCadastrarItemPedido" min="-2" pref="300" max="-2" attributes="0"/>
+                  </Group>
               </Group>
-              <EmptySpace pref="76" max="32767" attributes="0"/>
+              <EmptySpace pref="77" max="32767" attributes="0"/>
+          </Group>
+          <Group type="102" alignment="1" attributes="0">
+              <EmptySpace pref="250" max="32767" attributes="0"/>
+              <Component id="jLabel1" min="-2" pref="300" max="-2" attributes="0"/>
+              <EmptySpace pref="250" max="32767" attributes="0"/>
           </Group>
       </Group>
     </DimensionLayout>
@@ -77,9 +79,18 @@
                   <Component id="btnListarPedidos" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace type="separate" max="-2" attributes="0"/>
-              <Component id="btnCadastrarItemPedido" min="-2" max="-2" attributes="0"/>
-              <EmptySpace max="-2" attributes="0"/>
-              <Component id="btnListarItensPedido" min="-2" max="-2" attributes="0"/>
+              <Group type="103" groupAlignment="0" attributes="0">
+                  <Group type="102" attributes="0">
+                      <Component id="btnCadastrarItemPedido" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace max="-2" attributes="0"/>
+                      <Component id="btnListarItensPedido" min="-2" max="-2" attributes="0"/>
+                  </Group>
+                  <Group type="102" attributes="0">
+                      <Component id="btnCadastrarMesa" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace max="-2" attributes="0"/>
+                      <Component id="btnListarMesas" min="-2" max="-2" attributes="0"/>
+                  </Group>
+              </Group>
               <EmptySpace pref="344" max="32767" attributes="0"/>
           </Group>
       </Group>
@@ -170,6 +181,22 @@
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnListarItensPedidoActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="btnCadastrarMesa">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Cadastrar nova Mesa"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnCadastrarMesaActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="btnListarMesas">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Ver Lista de Mesas"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnListarMesasActionPerformed"/>
       </Events>
     </Component>
   </SubComponents>
