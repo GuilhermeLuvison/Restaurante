@@ -5,11 +5,13 @@
 package dao;
 
 import database.ConexaoBanco;
+import database.Transacao;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import models.Pedido;
@@ -21,24 +23,37 @@ import utils.Formatador;
  */
 public class PedidoDaoJdbc implements PedidoDao {
 
+    private static final String STATUS_CANCELADO = "Cancelado";
+    private static final String DATA_MESA = "COALESCE((SELECT rv.data_reserva FROM reservas rv WHERE rv.codigo = p.codigo_reserva), p.momento_pedido::date)";
     private static final String SELECT_PEDIDOS = "SELECT p.codigo, p.codigo_cliente, c.nome AS nome_cliente, p.codigo_reserva, p.mesa, p.quantidade_pessoas, p.momento_pedido, p.status FROM pedidos p JOIN clientes c ON p.codigo_cliente = c.codigo";
 
     @Override
     public void cadastrar(Pedido pedido) throws SQLException {
-        String sql = "INSERT INTO pedidos (codigo_cliente, codigo_reserva, mesa, quantidade_pessoas, status) VALUES (?, ?, ?, ?, ?)";
-
-        try (Connection conexao = ConexaoBanco.obter(); PreparedStatement pstmt = conexao.prepareStatement(sql)) {
-            pstmt.setInt(1, pedido.getCodigoCliente());
-            if (pedido.getCodigoReserva() == null) { // Código de reserva é opcional. If envia NULL quando não há reserva vinculada
-                pstmt.setNull(2, Types.INTEGER);
-            } else {
-                pstmt.setInt(2, pedido.getCodigoReserva());
+        String sql = "INSERT INTO pedidos AS p (codigo_cliente, codigo_reserva, mesa, quantidade_pessoas, status) VALUES (?, ?, ?, ?, ?) RETURNING p.codigo, " + DATA_MESA + " AS data_mesa";
+        Transacao.executar(conexao -> {
+            int codigo;
+            LocalDate data;
+            try (PreparedStatement pstmt = conexao.prepareStatement(sql)) {
+                pstmt.setInt(1, pedido.getCodigoCliente());
+                if (pedido.getCodigoReserva() == null) { // Código de reserva é opcional. If envia NULL quando não há reserva vinculada
+                    pstmt.setNull(2, Types.INTEGER);
+                } else {
+                    pstmt.setInt(2, pedido.getCodigoReserva());
+                }
+                pstmt.setInt(3, pedido.getMesa());
+                pstmt.setInt(4, pedido.getQuantidadePessoas());
+                pstmt.setString(5, pedido.getStatus());
+                try (ResultSet rs = pstmt.executeQuery()) {
+                    rs.next();
+                    codigo = rs.getInt("codigo");
+                    data = rs.getDate("data_mesa").toLocalDate();
+                }
             }
-            pstmt.setInt(3, pedido.getMesa());
-            pstmt.setInt(4, pedido.getQuantidadePessoas());
-            pstmt.setString(5, pedido.getStatus());
-            pstmt.executeUpdate();
-        }
+            if (!STATUS_CANCELADO.equals(pedido.getStatus())) {
+                MesaVinculo.ocuparPedido(conexao, codigo, pedido.getMesa(), data);
+            }
+            return null;
+        });
     }
 
     @Override
@@ -105,15 +120,27 @@ public class PedidoDaoJdbc implements PedidoDao {
 
     @Override
     public boolean atualizar(Pedido pedido) throws SQLException {
-        String sql = "UPDATE pedidos SET mesa = ?, quantidade_pessoas = ?, status = ?  WHERE codigo = ?";
-
-        try (Connection conexao = ConexaoBanco.obter(); PreparedStatement pstmt = conexao.prepareStatement(sql)) {
-            pstmt.setInt(1, pedido.getMesa());
-            pstmt.setInt(2, pedido.getQuantidadePessoas());
-            pstmt.setString(3, pedido.getStatus());
-            pstmt.setInt(4, pedido.getCodigo());
-            return pstmt.executeUpdate() > 0;
-        }
+        String sql = "UPDATE pedidos AS p SET mesa = ?, quantidade_pessoas = ?, status = ?  WHERE p.codigo = ? RETURNING " + DATA_MESA + " AS data_mesa";
+        return Transacao.executar(conexao -> {
+            LocalDate data;
+            try (PreparedStatement pstmt = conexao.prepareStatement(sql)) {
+                pstmt.setInt(1, pedido.getMesa());
+                pstmt.setInt(2, pedido.getQuantidadePessoas());
+                pstmt.setString(3, pedido.getStatus());
+                pstmt.setInt(4, pedido.getCodigo());
+                try (ResultSet rs = pstmt.executeQuery()) {
+                    if (!rs.next()) {
+                        return false;
+                    }
+                    data = rs.getDate("data_mesa").toLocalDate();
+                }
+            }
+            MesaVinculo.liberarPedido(conexao, pedido.getCodigo());
+            if (!STATUS_CANCELADO.equals(pedido.getStatus())) {
+                MesaVinculo.ocuparPedido(conexao, pedido.getCodigo(), pedido.getMesa(), data);
+            }
+            return true;
+        });
     }
 
     @Override
