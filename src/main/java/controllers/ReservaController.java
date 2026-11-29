@@ -57,6 +57,9 @@ public class ReservaController {
             if (SqlState.FK_VIOLATION.equals(e.getSQLState())) {
                 throw new IllegalArgumentException("Cliente não encontrado. Selecione um cliente válido.");
             }
+            if (SqlState.MESA_INDISPONIVEL.equals(e.getSQLState())) {
+                throw new IllegalArgumentException(e.getMessage());
+            }
             throw e;
         }
     }
@@ -85,10 +88,16 @@ public class ReservaController {
         reserva.setDataReserva(novaDataReserva);
         reserva.setStatus(novoStatus);
 
-        if (!reservaDao.atualizar(reserva)) {
-            throw new IllegalArgumentException("Nenhuma reserva encontrada com o Código " + codigo + ".");
+        try {
+            if (!reservaDao.atualizar(reserva)) {
+                throw new IllegalArgumentException("Nenhuma reserva encontrada com o Código " + codigo + ".");
+            }
+        } catch (SQLException e) {
+            if (SqlState.MESA_INDISPONIVEL.equals(e.getSQLState())) {
+                throw new IllegalArgumentException(e.getMessage());
+            }
+            throw e;
         }
-
     }
 
     public void remover(int codigo) throws SQLException {

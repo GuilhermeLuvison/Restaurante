@@ -52,6 +52,11 @@ public class PedidoController {
             if (SqlState.FK_VIOLATION.equals(e.getSQLState())) {
                 throw new IllegalArgumentException("Cliente ou Reservas não encontrados. Verifique os dados selecionados.");
             }
+            if (SqlState.MESA_INDISPONIVEL.equals(e.getSQLState())) {
+                // Dica só quando o pedido não tem reserva: o cliente pode ser o dono da reserva e ter esquecido de vinculá-la
+                String dica = codigoReserva == null ? " Se o cliente possui reserva para esta mesa, selecione-a no pedido." : "";
+                throw new IllegalArgumentException(e.getMessage() + dica);
+            }
             throw e;
         }
     }
@@ -83,10 +88,16 @@ public class PedidoController {
         pedido.setQuantidadePessoas(novaQuantidadePessoas);
         pedido.setStatus(novoStatus);
 
-        if (!pedidoDao.atualizar(pedido)) {
-            throw new IllegalArgumentException("Nenhum pedido encontrado com o Código " + codigo + ".");
+        try {
+            if (!pedidoDao.atualizar(pedido)) {
+                throw new IllegalArgumentException("Nenhum pedido encontrado com o Código " + codigo + ".");
+            }
+        } catch (SQLException e) {
+            if (SqlState.MESA_INDISPONIVEL.equals(e.getSQLState())) {
+                throw new IllegalArgumentException(e.getMessage());
+            }
+            throw e;
         }
-
     }
 
     public void remover(int codigo) throws SQLException {
