@@ -71,3 +71,23 @@ CREATE TABLE itenspedido (
     CONSTRAINT FK_codigo_pedido_itenspedido FOREIGN KEY (codigo_pedido) REFERENCES pedidos,
     CONSTRAINT FK_codigo_itenscardapio_itenspedido FOREIGN KEY (codigo_itenscardapio) REFERENCES itenscardapio
 );
+
+CREATE TABLE mesas (
+    codigo SERIAL NOT NULL,
+    numero INT NOT NULL,
+    data_mesa DATE NOT NULL,
+    codigo_reserva INT,
+    codigo_pedido INT,
+    status VARCHAR(15) GENERATED ALWAYS AS (
+        CASE
+            WHEN codigo_pedido IS NOT NULL THEN 'Ocupada'
+            WHEN codigo_reserva IS NOT NULL THEN 'Reservada'
+            ELSE 'Disponível'
+        END
+    ) STORED,
+    CONSTRAINT PK_mesas PRIMARY KEY (codigo),
+    CONSTRAINT FK_codigo_reserva_mesas FOREIGN KEY (codigo_reserva) REFERENCES reservas ON DELETE SET NULL,
+    CONSTRAINT FK_codigo_pedido_mesas FOREIGN KEY (codigo_pedido) REFERENCES pedidos ON DELETE SET NULL,
+    CONSTRAINT UN_numeromesas UNIQUE (numero, data_mesa),
+    CONSTRAINT CHK_numero_mesas CHECK (numero > 0)
+);

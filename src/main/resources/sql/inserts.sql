@@ -49,3 +49,14 @@ VALUES
     (1, 3, 2, 68.00, 'Sem cebola'),
     (1, 6, 2, 28.00, NULL),
     (3, 4, 1, 72.00, 'Ponto da carne: bem passado');
+
+-- Mesas (7 registros)
+INSERT INTO mesas (numero, data_mesa, codigo_reserva, codigo_pedido)
+VALUES
+    (4, '2026-10-02', 1, 1),
+    (7, '2026-10-03', 2, 2),
+    (1, '2026-10-05', 3, NULL),
+    (10, '2026-10-06', 4, 4),
+    (5, '2026-09-28', NULL, 3),
+    (3, '2026-09-30', NULL, NULL),
+    (2, '2026-09-28', NULL, NULL);
