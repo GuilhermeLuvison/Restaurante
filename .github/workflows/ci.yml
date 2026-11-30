@@ -1,0 +1,52 @@
+name: CI
+
+# Toda vez que alguém dá push ou abre um pull request, a esteira roda sozinha
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    # Banco PostgreSQL descartável, criado do zero a cada execução (os testes criam as tabelas)
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: restaurante_teste
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_URL_TESTE: jdbc:postgresql://localhost:5432/restaurante_teste
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      # Compila, roda os testes (JUnit), mede a cobertura (JaCoCo) e só gera o JAR se tudo estiver verde
+      - run: mvn -B verify
+
+      # Guarda o fat JAR e o relatório de cobertura da execução
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restaurante-jar
+          path: target/*-jar-with-dependencies.jar
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-cobertura
+          path: target/site/jacoco
+          if-no-files-found: warn
