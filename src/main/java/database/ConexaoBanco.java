@@ -14,11 +14,22 @@ import java.sql.SQLException;
  */
 public class ConexaoBanco {
 
-    private static final String URL = "jdbc:postgresql://localhost:5432/restaurante";
-    private static final String USUARIO = "postgres";
-    private static final String SENHA = "postgres";
+    private static final String URL_PADRAO = "jdbc:postgresql://localhost:5432/restaurante";
+    private static final String USUARIO_PADRAO = "postgres";
+    private static final String SENHA_PADRAO = "postgres";
 
     public static Connection obter() throws SQLException {
-        return DriverManager.getConnection(URL, USUARIO, SENHA);
+        return DriverManager.getConnection(
+                configuracao("db.url", "DB_URL", URL_PADRAO),
+                configuracao("db.usuario", "DB_USUARIO", USUARIO_PADRAO),
+                configuracao("db.senha", "DB_SENHA", SENHA_PADRAO));
+    }
+
+    private static String configuracao(String propriedade, String variavel, String padrao) {
+        String valor = System.getProperty(propriedade);
+        if (valor == null || valor.isBlank()) {
+            valor = System.getenv(variavel);
+        }
+        return valor == null || valor.isBlank() ? padrao : valor;
     }
 }
