@@ -1,4 +1,4 @@
-# Restaurante v3.0
+# Restaurante v4.0
 
 ## Introdução
 
@@ -84,3 +84,43 @@ O projeto está configurado com o `maven-assembly-plugin` para gerar um **JAR ex
    ```
 
 > **Atenção:** o usuário e a senha do banco ficam escritos no código (`ConexaoBanco.java`). Se você trocar a senha depois de gerar o JAR, será preciso gerar o JAR novamente. O PostgreSQL também precisa estar em execução, com o banco `restaurante` criado, mesmo rodando fora da IDE.
+
+## Testes automatizados
+
+O projeto tem **testes unitários e de integração com JUnit 5**, cobertura medida pelo **JaCoCo** e uma esteira de **CI no GitHub Actions**.
+
+### Os dois tipos de teste (`src/test/java`)
+
+| Tipo | Onde | O que confere | Banco? |
+|---|---|---|---|
+| Unitário | `utils/` e `controllers/*ControllerTest` | Validações e mensagens de erro, usando DAOs falsos | Não |
+| Integração | `dao/*DaoJdbcTest` e `controllers/FluxoCompletoIntegracaoTest` | SQL, mapeamento, regras de mesa, restrições do banco (UNIQUE, FK, CHECK) | Sim, o `restaurante_teste` |
+
+Cada regra é testada com **caminho feliz**, **borda** (limite exato, como 18 anos hoje ou mesa 0) e **entrada inválida**.
+
+### Preparando o banco de teste (uma vez só)
+
+Os testes de integração **nunca** usam o banco `restaurante`. Crie um banco vazio separado (as tabelas são criadas pelos próprios testes, a partir do `creates.sql`):
+
+```
+createdb -U postgres restaurante_teste
+```
+
+Ou, pelo pgAdmin, crie um banco chamado `restaurante_teste` com template1. Por segurança, os testes se recusam a rodar em qualquer banco cujo nome não termine em `_teste`, pois esvaziam as tabelas antes e depois de cada teste.
+
+Usuário e senha seguem o `ConexaoBanco` (padrão `postgres` / `postgres`). Para outro servidor ou credencial, use as variáveis de ambiente `DB_URL_TESTE`, `DB_USUARIO` e `DB_SENHA`.
+
+### Comandos
+
+```
+mvn test      # roda todos os testes
+mvn verify    # testes + relatório de cobertura + portão de cobertura mínima
+```
+
+- O relatório de cobertura fica em `target/site/jacoco/index.html` (verde = coberto, vermelho = não, amarelo = ramo pela metade).
+- O `mvn verify` falha se a cobertura de linhas das classes de regra ficar abaixo de **70%** (as telas Swing e a classe `main` ficam de fora da conta).
+- O `mvn package` (e o `mvn clean package` do passo anterior) agora **também roda os testes**: o JAR só é gerado se tudo estiver verde. Por isso o banco `restaurante_teste` precisa existir.
+
+### CI (GitHub Actions)
+
+O arquivo `.github/workflows/ci.yml` roda `mvn verify` a cada push e pull request, em uma máquina limpa com um PostgreSQL descartável, e guarda o fat JAR e o relatório de cobertura como artefatos. O resultado aparece como ✔ verde ou ✖ vermelho ao lado de cada commit.
